@@ -1,6 +1,6 @@
 cask "bytelife" do
-  version "0.10.0"
-  sha256 "72b2f81553effc7f148e0d74121b36372aa3182d7ef8d2c22307a108c17ae432"
+  version "0.10.1"
+  sha256 "75e4514f26f8a489ce30e7b68cbaa1c1e15cb2dcc868ff574ac85f42071a4c87"
 
   url "https://github.com/ViGeng/byteslife/releases/download/v#{version}/ByteLife-#{version}.zip"
   name "ByteLife"
