@@ -1,0 +1,36 @@
+name: Update the PDFPair cask
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-pdfpair
+
+jobs:
+  update:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify the latest stable PDFPair release and update the cask
+        run: python3 scripts/update_pdfpair.py
+
+      - name: Commit only the PDFPair cask if it changed
+        env:
+          GIT_AUTHOR_NAME: Wei Geng
+          GIT_AUTHOR_EMAIL: wgeng6@gmail.com
+          GIT_COMMITTER_NAME: Wei Geng
+          GIT_COMMITTER_EMAIL: wgeng6@gmail.com
+        run: |
+          if git diff --quiet -- Casks/pdfpair.rb; then
+            exit 0
+          fi
+          git diff --check -- Casks/pdfpair.rb
+          git commit -m "Update the PDFPair cask to the latest verified release." -- Casks/pdfpair.rb
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
