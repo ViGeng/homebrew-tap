@@ -13,4 +13,17 @@ cask "pdfpair" do
   app "PDFPair.app"
   service "Translate to English.workflow"
   service "Translate to Chinese.workflow"
+
+  postflight_steps do
+    run "/usr/bin/codesign",
+        args: ["--verify", "--deep", "--strict", "--test-requirement", '=identifier "com.weigeng.pdfpair"', "{{appdir}}/PDFPair.app"]
+    run "/usr/bin/xattr", args: ["-drs", "com.apple.quarantine", "{{appdir}}/PDFPair.app"]
+  end
+
+  caveats <<~EOS
+    PDFPair is ad hoc signed and has not been notarized by Apple.
+    This cask checks the app signature and bundle ID, then removes the download
+    quarantine flag from PDFPair.app. This skips the usual first-open quarantine
+    check. Use the direct download if you prefer to keep that check.
+  EOS
 end
